@@ -23,7 +23,7 @@ Find your next favorite movie. CineVault lets you search TMDB's movie catalog, b
 
 - Node.js (LTS recommended)
 - npm
-- A TMDB API key
+- Optional TMDB API key. Without a key, searches use Cinemeta, which omits TMDB ratings and original language.
 
 ### Install and run
 
@@ -34,7 +34,7 @@ cd MovieDataBase
 npm install
 ```
 
-Create a `.env.local` file in the `MovieDataBase` directory and add your TMDB API key:
+To use TMDB, create a `.env.local` file in the `MovieDataBase` directory and add your TMDB API key:
 
 ```dotenv
 VITE_TMDB_API_KEY=your_tmdb_api_key_here

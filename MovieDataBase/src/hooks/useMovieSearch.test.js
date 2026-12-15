@@ -4,12 +4,32 @@ import { useMovieSearch } from './useMovieSearch';
 
 describe('useMovieSearch', () => {
   beforeEach(() => {
+    vi.stubEnv('VITE_TMDB_API_KEY', 'test-key');
     vi.clearAllMocks();
     global.fetch = vi.fn();
   });
 
   afterEach(() => {
+    vi.unstubAllEnvs();
     vi.restoreAllMocks();
+  });
+
+  it('searches Cinemeta without a TMDB key', async () => {
+    vi.stubEnv('VITE_TMDB_API_KEY', '');
+    global.fetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({ metas: [{
+        id: 'tt12', name: 'Test Movie', poster: 'https://example.com/poster.jpg',
+        releaseInfo: '2020',
+      }] }),
+    });
+    const { result } = renderHook(() => useMovieSearch());
+    await act(async () => result.current.searchMovies('Test Movie'));
+    expect(global.fetch).toHaveBeenCalledWith('https://v3-cinemeta.strem.io/catalog/movie/top/search=Test%20Movie.json');
+    expect(result.current.movies[0]).toMatchObject({
+      id: 'tt12', title: 'Test Movie', posterUrl: 'https://example.com/poster.jpg',
+      release_date: '2020',
+    });
   });
 
   it('should initialize with empty state', () => {

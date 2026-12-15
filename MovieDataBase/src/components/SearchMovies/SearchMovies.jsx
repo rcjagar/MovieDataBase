@@ -1,27 +1,15 @@
-import { useState } from "react";
+import { useMovieSearch } from "../../hooks/useMovieSearch";
 import "./SearchMovies.css";
 
 function SearchMovies({ onMovieSelect }) {
-  const [query, setQuery] = useState("");
-  const [movies, setMovies] = useState([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const { query, setQuery, movies, isLoading, error, searchMovies } = useMovieSearch();
 
-  const handleSearch = async (event) => {
+  const handleSearch = (event) => {
     event.preventDefault();
-    if (!query.trim()) { setMovies([]); return; }
-    setIsLoading(true); setError(null);
-    try {
-      const apiKey = import.meta.env.VITE_TMDB_API_KEY;
-      if (!apiKey) throw new Error("API key not found");
-      const response = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${apiKey}&query=${encodeURIComponent(query)}`);
-      if (!response.ok) throw new Error(`API error: ${response.status}`);
-      const data = await response.json();
-      setMovies(data.results || []);
-    } catch (err) { setError(err.message); } finally { setIsLoading(false); }
+    searchMovies(query);
   };
 
-  const visibleMovies = movies.filter((movie) => movie.poster_path);
+  const visibleMovies = movies.filter(movie => movie.poster_path || movie.posterUrl);
   return (
     <section className="search-section" aria-label="Movie search">
       <form className="search-form" onSubmit={handleSearch}>
@@ -37,8 +25,8 @@ function SearchMovies({ onMovieSelect }) {
         {visibleMovies.map((movie) => (
           <button className="movie-card" type="button" key={movie.id} onClick={() => onMovieSelect(movie)} aria-label={`View details for ${movie.title}`}>
             <div className="poster-wrap">
-              <img src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`} alt="" loading="lazy" />
-              <span className="card-rating">★ {movie.vote_average?.toFixed(1) || "—"}</span><span className="view-details">View details →</span>
+              <img src={movie.posterUrl || `https://image.tmdb.org/t/p/w500${movie.poster_path}`} alt="" loading="lazy" />
+              {movie.vote_average != null && <span className="card-rating">★ {movie.vote_average?.toFixed(1) || "—"}</span>}<span className="view-details">View details →</span>
             </div>
             <div className="card-copy"><h3>{movie.title}</h3><p>{movie.release_date?.slice(0, 4) || "Release date TBA"}</p></div>
           </button>

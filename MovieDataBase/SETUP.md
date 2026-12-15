@@ -10,7 +10,9 @@ This project now includes:
 ## Setup Instructions
 
 ### Environment Variables
-1. Create a `.env.local` file in the root directory (already created)
+Search uses Cinemeta by default. To enable TMDB instead, follow these steps.
+
+1. Create a `.env.local` file beside `package.json`.
 2. Add your TMDB API key:
    ```
    VITE_TMDB_API_KEY=your_api_key_here
