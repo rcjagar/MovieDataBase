@@ -65,7 +65,7 @@ function App() {
       <div className="app-container">
         <header className="hero">
           <span className="brand-mark">CINEVAULT</span>
-          <h1>Find your movie.</h1>
+          <h1>Find your favorite movie.</h1>
           <p>Search thousands of films, discover hidden gems, and explore every story.</p>
         </header>
         <SearchMovies onMovieSelect={showMovie} />
